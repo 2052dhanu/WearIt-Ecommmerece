@@ -42,7 +42,7 @@ router.post("/" , protect , async(req , res)=>{
 // @desc Update Checkout to mark as paid after successful payment
 // @access Private
 router.put("/:id/pay" , protect ,async(req , res)=>{
-    const {paymentMethod , paymentStatus} = req.body;
+    const {paymentStatus , paymentDetails} = req.body;
 
     try {
         const checkout = await Checkout.findById(req.params.id);
@@ -84,7 +84,7 @@ router.post("/:id/finalize" , protect , async(req , res)=>{
             //create final order
             const finalOrder = await Order.create({
                 user: checkout.user,
-                orderItems: checkout.orderItems,
+                orderItems: checkout.checkoutItems,
                 shippingAddress: checkout.shippingAddress,
                 paymentMethod: checkout.paymentMethod,
                 totalPrice: checkout.totalPrice,

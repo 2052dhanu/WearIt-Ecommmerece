@@ -10,6 +10,10 @@ const protect = async(req , res , next) =>{
             token = req.headers.authorization.split(" ")[1];
             const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
+            if (!req.user) {
+                return res.status(401).json({ message: "User not found" });
+            }
+
             req.user = await User.findById(decoded.user.id).select("-password");  //exclude password
             next();
 

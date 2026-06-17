@@ -1,5 +1,6 @@
-import React from 'react'
+import React , {useEffect, useState} from 'react'
 import { Link } from 'react-router-dom'
+import axios from "axios";
 
 const NewArrivals = () => {
     const Products = [
@@ -14,7 +15,23 @@ const NewArrivals = () => {
     { _id:9 , title: "Elegant T-shirt for Men", link: "https://i.pinimg.com/1200x/38/5e/67/385e675808d1bff9164a410ffb2bceeb.jpg" , price: 305},
     ];
 
-    const repeatedProducts = [...Products, ...Products];
+    const [newArrivals , setNewArrivals] = useState([]);
+
+    useEffect(()=>{
+        const fetchNewArrivals = async ()=>{
+            try {
+                const response = await axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/products/new-arrivals`);
+                setNewArrivals(response.data);
+            } catch (error) {
+                console.error(error);   
+            }
+        };
+        fetchNewArrivals();
+    } ,[]);
+
+    const repeatedProducts = [...newArrivals, ...newArrivals];
+
+    // const repeatedProducts = [...Products , ...Products];
     return (
         <section className="py-4 px-4 overflow-hidden">
             <div className='container mx-auto text-center mb-10 relative'>
@@ -25,18 +42,18 @@ const NewArrivals = () => {
                 </p>
             </div>
             <div className="flex gap-4 w-max animate-scroll hover:[animation-play-state:paused]">
-                {repeatedProducts.map((Product) => (
-                <div key={Product._id} className="relative min-w-[260px] md:min-w-[350px] overflow-hidden rounded-lg">
+                {repeatedProducts.map((product , index) => (
+                <div key={`${product._id}-${index}`} className="relative min-w-[260px] md:min-w-[350px] overflow-hidden rounded-lg">
                     <img
-                    src={Product.link}
-                    alt={Product.title}
+                    src={product.images?.[0]?.url}
+                    alt={product.name}
                     className="w-full h-[300px] object-cover transition-transform duration-300 hover:scale-105"
                     />
 
                     <div className="absolute bottom-0 w-full bg-black/30 backdrop-blur-xs pl-4 pb-2 pt-1">
-                    <Link to={`/product/${Product._id}`} className='block'>
-                       <h4 className="text-xl font-bold text-white mb-3">{Product.title}</h4>
-                       <p className='text-white'>${Product.price}</p>
+                    <Link to={`/product/${product._id}`} className='block'>
+                       <h4 className="text-xl font-bold text-white mb-3">{product.name}</h4>
+                       <p className='text-white'>${product.price}</p>
                     </Link>
                     </div>
                 </div>

@@ -1,8 +1,11 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import PayPalButton from './PayPalButton';
 import skirt1 from "../../assets/skirt1.jpg"
 import top2 from "../../assets/top2.jpg"
+import { useDispatch, useSelector } from 'react-redux';
+import { createCheckout } from '@/redux/slice/checkoutSlice';
+import axios from 'axios';
 
 const cart ={
     products : [
@@ -32,6 +35,10 @@ const Checkout = () => {
 
   const navigate= useNavigate();
   const [checkoutId , setCheckoutId]= useState(null);
+  const dispatch= useDispatch();
+  const {cart , loading , error } = useSelector((state)=> state.cart);
+  const {user } = useSelector((state)=>state.auth); 
+
   const [shippingAddress , setShippingAddress]= useState({
     firstName:"",
     lastName:"",
@@ -42,16 +49,73 @@ const Checkout = () => {
     phone:"",
   }); 
 
-  const handleCreateCheckout=(e)=>{
+  // ensure cart is loaded before proceeding
+  useEffect(()=>{
+    if(!cart || !cart.products || cart.products.length===0){
+        navigate("/")
+    }
+  } , [cart, navigate]);
+  
+  const handleCreateCheckout= async (e)=>{
     e.preventDefault();
-    setCheckoutId(123);
+    // setCheckoutId(123);
+    if(cart && cart.products.length>0){
+        const res = await dispatch(createCheckout({
+                checkoutItems: cart.products,
+                shippingAddress,
+                paymentMethod: "Paypal",
+                totalPrice: cart.totalPrice,
+            })
+        );
+        if(res.payload && res.payload._id){
+            setCheckoutId(res.payload._id); // set checkout ID if checkout was successful  
+        }
+    }
   }
 
-  const handlePaymentSuccess=(details)=>{
-    console.log("Payment Successful" , details);
-    navigate("/order-confirmation");
+  const handlefinalizeCheckout = async(checkoutId)=>{
+    try {
+        const response = await axios.post(`${import.meta.env.VITE_BACKEND_URL}/api/checkout/${checkoutId}/finalize`, 
+            {},
+            {
+                headers:{
+                    Authorization: `Bearer ${localStorage.getItem("userToken")}`,
+                }
+            }
+        );
+        navigate("/order-confirmation");
+    } catch (error) {
+        console.error(error);
+    }
   }
-    
+
+  const handlePaymentSuccess= async (details)=>{
+    // console.log("Payment Successful" , details);
+    try {
+        const response = await axios.put(`${import.meta.env.VITE_BACKEND_URL}/api/checkout/${checkoutId}/pay`,
+            {
+                paymentStatus : "paid" , 
+                paymentDetails : details,
+            },
+            {
+                headers:{
+                    Authorization: `Bearer ${localStorage.getItem("userToken")}`,
+                }
+            }
+        )
+        await handlefinalizeCheckout(checkoutId); // finalize checkout if payment is successful 
+    } catch (error) {
+        console.error(error);
+    }
+    // navigate("/order-confirmation");
+  }
+
+  if(loading) return <p>Loading cart...</p>
+  if(error) return <p>Error: {error}</p>
+  if(!cart || !cart.products || cart.products.length===0){
+    return <p>Your Cart is empty</p>
+  }
+
   return (
     <div className='grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-7xl mx-auto py-10  px-6 tracking-tighter'>
         {/* Left Section  */}
@@ -69,7 +133,7 @@ const Checkout = () => {
                     <label className='block text-gray-700'>Email</label>
                     <input 
                     type="email" 
-                    value="sb-4ukau51499490@personal.example.com" 
+                    value={user? user.email : ""} 
                     className='w-full p-2 border rounded '
                     disabled/>
                 </div>
@@ -172,7 +236,7 @@ const Checkout = () => {
                             <h3 className='text-lg mb-4'>Pay with Paypal</h3>
                             {/* PayPal Component */}
                             <PayPalButton 
-                            amount={100} 
+                            amount={cart.totalPrice} 
                             onSuccess={handlePaymentSuccess} 
                             onError={(err)=>alert("Payment Failed. Try Again.")}/>
                         </div>

@@ -1,4 +1,4 @@
-import  {creatSlice , createAsyncThunk} from "@reduxjs/toolkit";
+import  {createSlice , createAsyncThunk} from "@reduxjs/toolkit";
 import axios from "axios";
 
 // Async thunk to fetch Products by collection and optional filters 
@@ -47,7 +47,7 @@ export const fetchProductDetails = createAsyncThunk("products/fetchProductDetail
     return response.data;
 });
 
-// Async Thunk to fetch similar products
+// Async Thunk to update products
 export const updateProduct = createAsyncThunk("products/updateProduct" , async({id , productData})=>{
     const response = await axios.put(
         `${import.meta.env.VITE_BACKEND_URL}/api/products/${id}` , 
@@ -63,14 +63,14 @@ export const updateProduct = createAsyncThunk("products/updateProduct" , async({
 
 // Async Thunk to fetch similar Products
 export const fetchSimilarProducts = createAsyncThunk("products/fetchSimilarProducts" , async({id})=>{
-    const response = await useActionState.get(
+    const response = await axios.get(
         `${import.meta.env.VITE_BACKEND_URL}/api/products/similar/${id}`
     );
 
     return response.data;
 });
 
-const productSlice = creatSlice({
+const productsSlice = createSlice({
     name: "products",
     initialState:{
         products: [],
@@ -115,6 +115,63 @@ const productSlice = creatSlice({
     extraReducers: (builder)=>{
         builder
         // handle fetching products with filter 
-        
+        .addCase(fetchProductsByFilters.pending , (state)=>{
+            state.loading = true,
+            state.error= null
+        })
+        .addCase(fetchProductsByFilters.fulfilled , (state , action)=>{
+            state.loading = false,
+            state.products= Array.isArray(action.payload) ? action.payload : []
+        })
+        .addCase(fetchProductsByFilters.rejected , (state , action)=>{
+            state.loading = false,
+            state.error= action.error.message;
+        })
+        // handle fetching single product details 
+        .addCase(fetchProductDetails.pending , (state)=>{
+            state.loading = true,
+            state.error= null
+        })
+        .addCase(fetchProductDetails.fulfilled , (state , action)=>{
+            state.loading = false,
+            state.selectedProduct= action.payload
+        })
+        .addCase(fetchProductDetails.rejected , (state , action)=>{
+            state.loading = false;
+            state.error= action.error.message;
+        })
+        // handle updating product
+        .addCase(updateProduct.pending , (state)=>{
+            state.loading = true;
+            const updateProduct= action.payload;
+            const index = state.products.findIndex((product)=> product._id===updateProduct._id);
+            if(index!==-1){
+                state.products[index] = updateProduct; 
+            }
+        })
+        .addCase(updateProduct.fulfilled , (state , action)=>{
+            state.loading = false,
+            state.selectedProduct= action.payload
+        })
+        .addCase(updateProduct.rejected , (state , action)=>{
+            state.loading = false,
+            state.error= action.error.message;
+        })
+        // handle to give data of similar product 
+        .addCase(fetchSimilarProducts.pending , (state)=>{
+            state.loading = true;
+            state.error= null;
+        })
+        .addCase(fetchSimilarProducts.fulfilled , (state , action)=>{
+            state.loading = false;
+            state.similarProduct = action.payload;
+        })
+        .addCase(fetchSimilarProducts.rejected , (state , action)=>{
+            state.loading = false;
+            state.error = action.error.message;
+        })
     }
-})
+});
+
+export const {setFilters , clearFilters}= productsSlice.actions;
+export default productsSlice.reducer;
