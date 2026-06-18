@@ -1,49 +1,23 @@
-import React , {useEffect, useState} from 'react'
+import { fetchUserOrders } from '@/redux/slice/orderSlice';
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
 const MyOrdersPage = () => {
-  const [orders , setOrders] =useState([]);
+  const navigate = useNavigate();
+  const dispatch= useDispatch();
+  const {orders, loading , error }= useSelector((state)=> state.orders);
 
   useEffect(()=>{
-    setTimeout(()=>{
-        const mockOrders=[
-            {
-                _id:"1289",
-                createdAt:new Date(),
-                shippingAddress: {city:"New York" , country:"USA"},
-                orderItems:[
-                    {
-                        name:"Product 1",
-                        image:"https://i.pinimg.com/736x/19/fe/e0/19fee02810abd8ddf6e3fdf621f11857.jpg"
-                    },
-                ],
-                totalPrice: 100,
-                isPaid: true,
-            },
-            {
-                _id:"5632",
-                createdAt:new Date(),
-                shippingAddress: {city:"New York" , country:"USA"},
-                orderItems:[
-                    {
-                        name:"Product 2",
-                        image:"https://i.pinimg.com/736x/e0/a2/70/e0a270bb981c6d070466e9abbd9775d1.jpg"
-                    },
-                ],
-                totalPrice: 100,
-                isPaid: true,
-            },
-        ];
-
-        setOrders(mockOrders);
-    }, 1000);
-  }, []);
-
-  const navigate = useNavigate();
+    dispatch(fetchUserOrders());
+  } , [dispatch]);
 
   const handleRowClick=(orderId)=>{
     navigate(`/orders/${orderId}`);
   }
+
+  if(loading) return <p>Loading...</p>;
+  if(error) return <p>Error: {error}</p>;
 
   return (
     <div className='max-w-7xl mx-auto p-4 sm:p-6'>

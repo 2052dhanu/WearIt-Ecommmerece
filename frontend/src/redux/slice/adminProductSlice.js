@@ -44,7 +44,7 @@ export const updateProduct = createAsyncThunk("adminProducts/updateProduct" , as
 
 // async thunk to delete the product
 export const deleteProduct = createAsyncThunk("adminProducts/deleteProduct" , async(id)=>{
-    await axios.delete(`${API_URL}/api/admin/products${id}`, 
+    await axios.delete(`${API_URL}/api/products${id}`, 
         {
             headers:{
                 Authorization: USER_TOKEN,

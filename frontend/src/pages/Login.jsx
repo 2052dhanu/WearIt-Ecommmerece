@@ -1,7 +1,8 @@
-import React , {useEffect, useState} from 'react'
+import {useEffect, useState} from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { loginUser } from '@/redux/slice/authSlice';
 import { useDispatch, useSelector } from 'react-redux';
+import { mergeCart } from '@/redux/slice/cartSlice';
 
 const Login = () => {
   const [email , setEmail]=useState("");
@@ -9,7 +10,7 @@ const Login = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-  const {user , guestId } = useSelector((state)=>state.auth);
+  const {user , guestId , loading } = useSelector((state)=>state.auth);
   const {cart} = useSelector((state)=>state.cart);
 
   // get redirect parameter and check if it's checkout or something
@@ -73,7 +74,7 @@ const Login = () => {
                 <button
                 type="Submit" 
                 className='text-white bg-actualpink w-full rounded-lg p-2 font-semibold hover:bg-pink transition'>
-                    Sign in
+                    {loading ? "Loading..." : "Sign in"}
                 </button>
                 <p className='mt-6 text-center text-sm'>Don't have an account?{" "}
                     <Link to={`/register?redirect=${encodeURIComponent(redirect)}`} className='text-actualpink'> Register</Link></p>

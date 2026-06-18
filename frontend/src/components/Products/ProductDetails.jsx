@@ -1,70 +1,10 @@
-import React, { useEffect, useState} from 'react'
+import { useEffect, useState} from 'react'
 import { toast } from 'sonner';
 import ProductGrid from './ProductGrid';
 import { useParams } from 'react-router-dom';
 import { useDispatch , useSelector} from 'react-redux';
 import { fetchProductDetails , fetchSimilarProducts } from '@/redux/slice/productsSlice';
 import { addToCart } from '@/redux/slice/cartSlice';
-
-// const selectedProduct ={
-//     name:"Stylish Jacket",
-//     price:120,
-//     originalPrice:150,
-//     decription:"This is a stylish Jacket perfect for any occasion ",
-//     brand:"FashionBrand",
-//     material:"Leather",
-//     sizes:["S" , "M" , "L" , "XL"],
-//     colors:["Brown" , "Black"],
-//     images:[
-//         {
-//             url:"https://i.pinimg.com/1200x/cb/15/44/cb1544669a61ccb5b4ac40159032e8e7.jpg",
-//             altText:"Stylish Jacket 1"
-//         },
-//         {
-//             url:"https://i.pinimg.com/1200x/99/ab/04/99ab046661878f45b01bf2b7560f6a0b.jpg",
-//             altText:"Stylish Jacket 2"
-//         },
-//     ],
-// };
-
-// const similarProduct =[
-//     {
-//         _id:1,
-//         name:"Vintage Leather Jacket",
-//         price:120,
-//         image:[{
-//             url:"https://i.pinimg.com/736x/4f/24/5a/4f245a60421d0505ecdcf9130a72d2a7.jpg",
-//             altText:"Product 1"
-//         }],
-//     },
-//     {
-//         _id:2,
-//         name:"Lambskin Streetwear Bomber",
-//         price:100,
-//         image:[{
-//             url:"https://i.pinimg.com/1200x/61/1a/40/611a406231f61994ccc4421a7d48b976.jpg",
-//             altText:"Product 2"
-//         }],
-//     },
-//     {
-//         _id:3,
-//         name:"Deconstructed Utility Jacket",
-//         price:135,
-//         image:[{
-//             url:"https://i.pinimg.com/1200x/ba/02/e2/ba02e2295d31c5cab122e6d1f056940b.jpg",
-//             altText:"Product 3"
-//         }],
-//     },
-//     {
-//         _id:4,
-//         name:"Two-Piece Faux Jacket",
-//         price:125,
-//         image:[{
-//             url:"https://i.pinimg.com/1200x/8f/24/d7/8f24d755ed0f0d09d7c429a4ca6157c5.jpg",
-//             altText:"Product 4"
-//         }],
-//     },
-// ];
 
 const ProductDetails = ({productId}) => {
   const {id} = useParams();
@@ -82,8 +22,10 @@ const ProductDetails = ({productId}) => {
   const productFetchId = productId || id;
 
   useEffect(()=>{
-    dispatch(fetchProductDetails(productFetchId));
-    dispatch(fetchSimilarProducts({id: productFetchId}))
+    if(productFetchId){
+        dispatch(fetchProductDetails(productFetchId));
+        dispatch(fetchSimilarProducts({id: productFetchId}))
+    }
   }, [dispatch , productFetchId]);
 
   const handleQuantityChange =(action)=>{
@@ -98,16 +40,13 @@ const ProductDetails = ({productId}) => {
         });
         return ;
     }
-
     setIsButtonDisabled(true);
-
     // setTimeout(()=>{
     //     toast.success("Product Added to Cart!" , {
     //         duration:1000,
     //     });
     //     setIsButtonDisabled(false);
     // } , 500);
-
     dispatch(
         addToCart({
             productId:productFetchId,

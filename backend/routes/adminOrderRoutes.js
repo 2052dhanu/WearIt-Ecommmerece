@@ -19,11 +19,11 @@ router.get("/" , protect, admin , async(req , res)=>{
 
 // @route PUT /api/admin/orders/:id
 // @des update order status
-// @accessPrivate/admin
+// @access Private/admin
 router.put("/:id" , protect , admin , async(req , res)=>{
     try {
         // find order by id need to be updated
-        const order = await Order.findById(req.params.id);
+        const order = await Order.findById(req.params.id).populate("user", "name");
 
         if(order){
             order.status = req.body.status || order.status;

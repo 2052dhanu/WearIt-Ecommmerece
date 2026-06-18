@@ -1,22 +1,24 @@
-import React from 'react'
-import { Link } from 'react-router-dom';
-
-const products=[
-        {
-            _id:1232,
-            name:"shirt",
-            price:110,
-            sku:"1234562",
-        },
-];
+import { deleteProduct, fetchAdminProducts} from '@/redux/slice/adminProductSlice';
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Link} from 'react-router-dom';
 
 const ProductManagement = () => {
+    const dispatch = useDispatch();
+    const {products , loading , error} = useSelector((state)=>state.adminProducts);
+
+    useEffect(()=>{
+        dispatch(fetchAdminProducts());
+    } , [dispatch]);
 
     const handleDeleteProduct=(productId)=>{
         if(window.confirm("Are you sure you want to delete this product ?")){
-            console.log("deleting Product with ID" , productId);
+            dispatch(deleteProduct(productId));
         }
     }
+
+    if(loading) return <p>Loading...</p>
+    if(error) return <p>Error: {error}</p>
 
   return (
     <div className='max-w-7xl mx-auto p-6 '>

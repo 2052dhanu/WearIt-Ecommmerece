@@ -1,42 +1,19 @@
-import React, { useEffect,  useState } from 'react'
+import { fetchOrderDetails } from '@/redux/slice/orderSlice';
+import { useEffect } from 'react'
+import { useDispatch, useSelector } from 'react-redux';
 import { Link, useParams } from 'react-router-dom'
 
 const OrderDetailsPage = () => {
   const { id } = useParams();
-  const [orderDetails , setOrderDetails]= useState(null);
+  const dispatch = useDispatch();
+  const {orderDetails , loading , error}= useSelector((state)=> state.orders);
 
   useEffect(()=>{
-    const mockOrders=[
-        {
-            _id: id,
-            createdAt:new Date(),
-            isPaid: true,
-            isDelivered:false,
-            paymentMethod:"PayPal",
-            shippingMethod:"Standard",
-            shippingAddress: {city:"New York" , country:"USA"},
-            orderItems:[
-                {
-                    productId:1,
-                    name:"Product 1",
-                    price:120,
-                    quantity:1,
-                    image:"https://i.pinimg.com/736x/19/fe/e0/19fee02810abd8ddf6e3fdf621f11857.jpg"
-                },
-                {
-                    productId:1,
-                    name:"Product 2",
-                    price:120,
-                    quantity:1,
-                    image:"https://i.pinimg.com/736x/e0/a2/70/e0a270bb981c6d070466e9abbd9775d1.jpg"
-                },
-            ],
-        },
-    ];
+    dispatch(fetchOrderDetails(id));
+  }, [dispatch , id]);
 
-    setOrderDetails(mockOrders[0]);
-  } , [id]);
-
+  if(loading) return <p>Loading...</p>;
+  if(error) return <p>Error: {error}</p>
 
   return (
     <div className='max-w-7xl mx-auto p-4 sm:p-6 '>

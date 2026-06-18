@@ -1,5 +1,5 @@
 import { fetchProductsByFilters, setFilters } from '@/redux/slice/productsSlice';
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { HiMagnifyingGlass } from 'react-icons/hi2';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';

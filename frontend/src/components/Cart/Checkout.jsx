@@ -1,35 +1,9 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import PayPalButton from './PayPalButton';
-import skirt1 from "../../assets/skirt1.jpg"
-import top2 from "../../assets/top2.jpg"
 import { useDispatch, useSelector } from 'react-redux';
 import { createCheckout } from '@/redux/slice/checkoutSlice';
 import axios from 'axios';
-
-const cart ={
-    products : [
-        {
-            // productId:1,
-            name:"Skirt",
-            size:"M",
-            color:"Black",
-            // quantity: 1,
-            price: 15,
-            image: skirt1 
-        }, 
-        {
-            // productId:2,
-            name:"Top",
-            size:"L",
-            color:"Black",
-            // quantity: 1,
-            price: 15,
-            image: top2 
-        },
-    ],
-    totalPrice: 30,
-};
 
 const Checkout = () => {
 
@@ -44,7 +18,7 @@ const Checkout = () => {
     lastName:"",
     address:"",
     city:"",
-    postalcode:"",
+    postalCode:"",
     country:"",
     phone:"",
   }); 
@@ -63,12 +37,15 @@ const Checkout = () => {
         const res = await dispatch(createCheckout({
                 checkoutItems: cart.products,
                 shippingAddress,
-                paymentMethod: "Paypal",
+                paymentMethod: "Paypal", 
                 totalPrice: cart.totalPrice,
             })
         );
+
         if(res.payload && res.payload._id){
             setCheckoutId(res.payload._id); // set checkout ID if checkout was successful  
+        } else {
+            console.error("Checkout creation failed", res.error || res.payload);
         }
     }
   }
@@ -78,7 +55,7 @@ const Checkout = () => {
         const response = await axios.post(`${import.meta.env.VITE_BACKEND_URL}/api/checkout/${checkoutId}/finalize`, 
             {},
             {
-                headers:{
+                headers:{ 
                     Authorization: `Bearer ${localStorage.getItem("userToken")}`,
                 }
             }
@@ -213,6 +190,20 @@ const Checkout = () => {
                     </div>
                 </div>
 
+                {/* Postal Code input */}
+                <div className='mb-4'>
+                    <label className='block text-gray-700 '>Postal Code</label>
+                    <input 
+                    type="text" 
+                    value={shippingAddress.postalCode}
+                    onChange={(e)=>setShippingAddress({
+                        ...shippingAddress,
+                        postalCode:e.target.value
+                    })}
+                    className='w-full p-2 border rounded'
+                    required/>
+                </div>
+
                 {/* Phone input */}
                 <div className='mb-4'>
                     <label className='block text-gray-700 '>Phone</label>
@@ -238,7 +229,7 @@ const Checkout = () => {
                             <PayPalButton 
                             amount={cart.totalPrice} 
                             onSuccess={handlePaymentSuccess} 
-                            onError={(err)=>alert("Payment Failed. Try Again.")}/>
+                            onError={(err)=>alert("Payment Failed Try Again.." , err)}/>
                         </div>
                     )}
                 </div>

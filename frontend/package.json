@@ -12,6 +12,7 @@
   "dependencies": {
     "@fontsource-variable/geist": "^5.2.9",
     "@paypal/react-paypal-js": "^9.3.0",
+    "@phonepe-pg/pg-sdk-node": "^2.0.6",
     "@reduxjs/toolkit": "^2.12.0",
     "@tailwindcss/vite": "^4.3.0",
     "axios": "^1.17.0",

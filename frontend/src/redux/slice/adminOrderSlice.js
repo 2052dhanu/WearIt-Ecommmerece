@@ -42,7 +42,7 @@ export const updateOrderStatus = createAsyncThunk("adminOrders/updateOrderStatus
 );
 
 // Delete an order 
-export const deleteOrder = createAsyncThunk("adminOrders/deleteOrder" , async({id , status} , 
+export const deleteOrder = createAsyncThunk("adminOrders/deleteOrder" , async(id , 
     {rejectWithValue})=>{
         try {
             await axios.delete(`${API_URL}/api/admin/orders/${id}` , 
@@ -84,7 +84,7 @@ const adminOrderSlice = createSlice({
             const totalSales = action.payload.reduce((acc , order)=>{
                 return acc+ order.totalPrice;
             } , 0);
-            sales.totalSales= totalSales;
+            state.totalSales= totalSales;
         })
         .addCase(fetchAllOrders.rejected , (state , action)=>{
             state.loading=false; 

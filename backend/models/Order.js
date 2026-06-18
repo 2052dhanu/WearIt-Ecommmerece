@@ -74,6 +74,8 @@ const orderSchema = new mongoose.Schema(
             enum:["Processing" , "Shipped" , "Delivered" , "Cancelled"],
             default: "Processing",
         },
+        size: String,
+        color: String,
     },
     {timestamps: true},
 )

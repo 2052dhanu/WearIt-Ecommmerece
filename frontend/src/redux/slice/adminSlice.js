@@ -10,7 +10,7 @@ export const fetchUsers = createAsyncThunk("admin/fetchUsers" , async()=>{
             }
         }
     )
-    response.data;
+    return response.data;
 });
 
 // Add the create user action 
@@ -25,9 +25,7 @@ export const addUsers = createAsyncThunk("admin/addUsers" , async(userData ,
                 }
             }
         );
-
         return response.data;
-
     } catch (error) {
         return rejectWithValue(error.response.data);
     }
@@ -43,7 +41,7 @@ export const updatedUser = createAsyncThunk("admin/updatedUser" , async({id , na
             }
         }
     );
-    response.data;
+    return response.data.user;
 })
 
 // delete a user
@@ -84,7 +82,10 @@ const adminSlice = createSlice({
         // })
         .addCase(updatedUser.fulfilled , (state, action)=>{
             const updatedUser = action.payload;
-            const userIndex = state.users.findIndex((user)=> user._id===updatedUser._id);
+
+            const userIndex = state.users.findIndex(
+                (user)=> user._id===updatedUser._id
+            );
             
             if(userIndex !== -1){
                 state.users[userIndex]=updatedUser;
